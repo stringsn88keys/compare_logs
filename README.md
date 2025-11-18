@@ -71,22 +71,27 @@ CompareLogs normalizes variable data in log files to make meaningful comparisons
 
 After normalization, it opens the files in `gvimdiff` for visual comparison.
 
+## Options
+
+- `--aggressive` - Remove all lines that are identical in both files after normalization
+- `--ignore-versions` - Normalize x.y.z version strings to VERSION
+- `--ignore-timings` - Normalize timing strings (e.g., '1.234 seconds') to TIMING
+
+Options can be combined for maximum noise reduction.
+
 ## Custom Substitutions
 
-You can add your own custom substitutions using a `.env` file:
-
-1. Create a `.env` file in your current directory or the gem directory
-2. Add custom patterns using the `COMPARE_LOGS_SUBSTITUTIONS` variable
+You can add your own custom substitutions using a config file at `~/.compare_logs`:
 
 ```bash
 # Format: pattern|||replacement (use ||| as separator)
-COMPARE_LOGS_SUBSTITUTIONS=C:\\Users\\buildkite-agent.*source.wxs|||BUILDKITEPATH
+# One pattern per line, lines starting with # are comments
 
-# Multiple substitutions (comma-separated)
-COMPARE_LOGS_SUBSTITUTIONS=pattern1|||replacement1,pattern2|||replacement2
+/my/custom/path/\d+|||CUSTOM_PATH
+\b[A-Z]{3,}_\d+\b|||IDENTIFIER
 ```
 
-Custom substitutions are applied in addition to the default patterns.
+See `compare_logs.example` for more examples. Custom substitutions are applied in addition to the default patterns.
 
 ## Development
 

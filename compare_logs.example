@@ -1,0 +1,9 @@
+# Custom substitutions for compare_logs
+# Save this as ~/.compare_logs to use custom regex patterns
+# Format: PATTERN|||REPLACEMENT (use ||| as separator)
+# One pattern per line, lines starting with # are comments
+#
+# Examples:
+# /my/custom/path/\d+|||CUSTOM_PATH
+# \b[A-Z]{3,}_\d+\b|||IDENTIFIER
+# \d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z|||TIMESTAMP
