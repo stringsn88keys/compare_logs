@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+
+require_relative '../lib/compare_logs'
+
+comparator = CompareLogs::Comparator.new(ARGV)
+comparator.run

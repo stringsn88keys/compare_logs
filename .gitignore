@@ -1,0 +1,58 @@
+# Gem build artifacts
+*.gem
+*.rbc
+pkg/
+
+# Bundler
+/.bundle/
+/vendor/bundle
+Gemfile.lock
+.env
+
+# Documentation
+/.yardoc
+/_yardoc/
+/doc/
+/rdoc/
+.yardoc
+
+# Test coverage
+/coverage/
+/spec/reports/
+/test/tmp/
+/test/version_tmp/
+
+# Temporary files
+/tmp/
+*.tmp
+*.bak
+*.swp
+*~
+
+# IDE and editor files
+.vscode/
+.idea/
+*.sublime-*
+.DS_Store
+
+# RubyMine
+.rakeTasks
+
+# rbenv
+.ruby-version
+.ruby-gemset
+
+# RVM
+.rvmrc
+
+# Build artifacts
+*.o
+*.so
+*.a
+*.log
+mkmf.log
+InstalledFiles
+.config
+
+# Application-specific
+*.modified

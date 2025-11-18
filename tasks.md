@@ -1,0 +1,4 @@
+- [ ] move substitutions like .gsub(/C:\\Users\\buildkite-agent.*source.wxs/, 'BUILDKITEPATH') to COMPARE_LOGS_SUBSTITUTIONS in .env
+- [ ] add auto version bumping to Rakefile
+- [ ] add changelog generation to Rakefile
+- [ ] add version bumping to github actions on merge to main, optional minor and major bumps based on labels

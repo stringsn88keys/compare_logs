@@ -1,0 +1,104 @@
+name: Auto Release
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.2'
+          bundler-cache: true
+
+      - name: Configure Git
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "github-actions[bot]@users.noreply.github.com"
+
+      - name: Determine version bump
+        id: version_bump
+        run: |
+          # Check PR labels if this is a merge commit
+          if [[ "${{ github.event.head_commit.message }}" =~ Merge\ pull\ request ]]; then
+            PR_NUMBER=$(echo "${{ github.event.head_commit.message }}" | grep -oP '#\K\d+' || echo "")
+            
+            if [ -n "$PR_NUMBER" ]; then
+              LABELS=$(gh pr view $PR_NUMBER --json labels --jq '.labels[].name' || echo "")
+              
+              if echo "$LABELS" | grep -q "major"; then
+                echo "bump_level=major" >> $GITHUB_OUTPUT
+              elif echo "$LABELS" | grep -q "minor"; then
+                echo "bump_level=minor" >> $GITHUB_OUTPUT
+              else
+                echo "bump_level=patch" >> $GITHUB_OUTPUT
+              fi
+            else
+              echo "bump_level=patch" >> $GITHUB_OUTPUT
+            fi
+          else
+            # For direct commits, default to patch
+            echo "bump_level=patch" >> $GITHUB_OUTPUT
+          fi
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bump version
+        run: |
+          bundle exec rake version:bump_${{ steps.version_bump.outputs.bump_level }}
+
+      - name: Generate changelog
+        run: |
+          bundle exec rake changelog:generate
+
+      - name: Get new version
+        id: get_version
+        run: |
+          VERSION=$(ruby -r ./lib/compare_logs/version.rb -e "puts CompareLogs::VERSION")
+          echo "version=$VERSION" >> $GITHUB_OUTPUT
+
+      - name: Commit version bump
+        run: |
+          git add lib/compare_logs/version.rb CHANGELOG.md
+          git commit -m "Bump version to ${{ steps.get_version.outputs.version }} [skip ci]" || echo "No changes to commit"
+          git push
+
+      - name: Build gem
+        run: |
+          gem build compare_logs.gemspec
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v1
+        with:
+          tag_name: v${{ steps.get_version.outputs.version }}
+          name: Release v${{ steps.get_version.outputs.version }}
+          generate_release_notes: true
+          files: |
+            compare_logs-${{ steps.get_version.outputs.version }}.gem
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish to RubyGems
+        if: success()
+        run: |
+          mkdir -p ~/.gem
+          cat > ~/.gem/credentials << EOF
+          ---
+          :rubygems_api_key: ${{ secrets.RUBYGEMS_API_KEY }}
+          EOF
+          chmod 0600 ~/.gem/credentials
+          gem push compare_logs-${{ steps.get_version.outputs.version }}.gem
+        env:
+          RUBYGEMS_API_KEY: ${{ secrets.RUBYGEMS_API_KEY }}
